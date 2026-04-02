@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bench 225">
+<meta name="theme-color" content="#c9a84c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Road to 225</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #111;
+  --card: #1e1e1e;
+  --border: #333;
+  --gold: #c9a84c;
+  --gold2: #e8c96a;
+  --chalk: #f0ece4;
+  --muted: #888;
+  --red: #d64f3c;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { height:100%; }
+body {
+  background:var(--bg); color:var(--chalk);
+  font-family:'DM Sans',sans-serif;
+  min-height:100%; min-height:100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* HERO */
+.hero {
+  background: linear-gradient(150deg,#0d0d0d,#1a1a1a);
+  border-bottom: 2px solid var(--gold);
+  padding: 48px 24px 28px;
+  padding-top: max(48px, calc(env(safe-area-inset-top) + 24px));
+}
+.hero-tag { font-family:'Bebas Neue',sans-serif; letter-spacing:4px; color:var(--gold); font-size:12px; margin-bottom:6px; }
+.hero h1 { font-family:'Bebas Neue',sans-serif; font-size:52px; line-height:1; letter-spacing:2px; }
+.hero h1 span { color:var(--gold); }
+.hero-sub { color:var(--muted); font-size:13px; margin-top:8px; }
+.hero-stats { display:flex; gap:24px; margin-top:20px; flex-wrap:wrap; }
+.stat-val { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--gold); line-height:1; }
+.stat-lbl { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+
+/* TABS */
+.tabs {
+  display:flex; background:#141414;
+  border-bottom:1px solid var(--border);
+  overflow-x:auto; scrollbar-width:none;
+  position:sticky; top:0; z-index:10;
+}
+.tabs::-webkit-scrollbar { display:none; }
+.tab {
+  font-family:'Bebas Neue',sans-serif; letter-spacing:2px; font-size:13px;
+  padding:14px 18px; cursor:pointer; color:var(--muted);
+  background:none; border:none; border-bottom:2px solid transparent;
+  white-space:nowrap; transition:color 0.2s; flex-shrink:0;
+}
+.tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+
+/* CONTENT */
+.content { padding:20px 16px; max-width:860px; }
+.panel { display:none; }
+.panel.active { display:block; }
+
+.note { font-size:13px; color:var(--muted); line-height:1.7; padding:12px 14px; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:6px; margin-bottom:16px; }
+.shead { font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:3px; color:var(--gold); border-left:3px solid var(--gold); padding-left:12px; margin:4px 0 14px; }
+
+/* SCHEDULE */
+.day-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; margin-bottom:20px; }
+.day-card { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:16px; }
+.day-name { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; color:var(--gold); margin-bottom:2px; }
+.day-focus { font-size:12px; font-weight:600; color:#aaa; margin-bottom:10px; }
+.ex-table { width:100%; border-collapse:collapse; }
+.ex-table tr.ex-row { border-bottom:1px solid #252525; }
+.ex-table td { padding:5px 0; font-size:12px; vertical-align:top; }
+.ex-name { color:#ccc; padding-right:8px; }
+.ex-rx { color:var(--gold2); font-weight:600; text-align:right; white-space:nowrap; }
+.ex-cue { color:var(--muted); font-size:11px; padding-bottom:4px; }
+
+/* PROGRESS BAR */
+.prog-box { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:14px 16px; margin-bottom:18px; }
+.prog-top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+.prog-title { font-family:'Bebas Neue',sans-serif; letter-spacing:2px; font-size:13px; color:var(--gold); }
+.prog-count { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--gold2); }
+.prog-track { background:#252525; border-radius:3px; height:7px; overflow:hidden; }
+.prog-fill { background:linear-gradient(90deg,var(--gold),var(--gold2)); height:100%; border-radius:3px; width:0%; transition:width 0.4s ease; }
+
+/* WEEK CARDS */
+.week-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:10px; margin-bottom:26px; }
+.week-card { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:16px; transition:opacity 0.25s, border-color 0.25s; }
+.week-card.done { opacity:0.45; border-color:var(--gold); }
+
+.check-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; cursor:pointer; user-select:none; padding:8px 10px; background:rgba(255,255,255,0.04); border-radius:5px; border:1px solid #2a2a2a; }
+.checkbox {
+  width:22px; height:22px; min-width:22px; min-height:22px;
+  border:2px solid #888; border-radius:4px;
+  display:inline-flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all 0.15s; font-size:13px; font-weight:900;
+  color:#111; background:transparent; line-height:1;
+}
+.checkbox.on { background:var(--gold); border-color:var(--gold); color:#111; }
+.check-lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+
+.wk-num { font-family:'Bebas Neue',sans-serif; font-size:11px; letter-spacing:3px; color:var(--muted); margin-bottom:3px; }
+.wk-title { font-weight:600; font-size:14px; margin-bottom:10px; color:var(--chalk); }
+.badge { display:inline-block; font-size:10px; letter-spacing:1px; padding:2px 8px; border-radius:3px; font-weight:700; text-transform:uppercase; margin-bottom:8px; }
+.b-build { background:rgba(201,168,76,0.15); color:var(--gold); }
+.b-peak  { background:rgba(214,79,60,0.15); color:var(--red); }
+.b-rest  { background:rgba(136,136,136,0.15); color:var(--muted); }
+
+.set-list { display:flex; flex-direction:column; gap:5px; }
+.set-row { display:flex; justify-content:space-between; font-size:12px; color:#bbb; border-bottom:1px solid #252525; padding-bottom:4px; }
+.set-row:last-child { border:none; padding:0; }
+.set-w { color:var(--gold2); font-weight:600; }
+
+/* TIPS */
+.tip { background:var(--card); border:1px solid var(--border); border-left:3px solid var(--gold); border-radius:0 6px 6px 0; padding:12px 14px; font-size:13px; line-height:1.6; color:#ccc; margin-bottom:10px; }
+.tip strong { color:var(--gold2); }
+
+/* NUTRITION */
+.nutr-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin-bottom:22px; }
+.nutr-card { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:14px; }
+.nutr-icon { font-size:22px; margin-bottom:6px; }
+.nutr-title { font-weight:600; font-size:13px; margin-bottom:4px; }
+.nutr-desc { font-size:12px; color:var(--muted); line-height:1.6; }
+
+.chk-lbl-row { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:5px; }
+.chk-bar { background:#252525; border-radius:2px; height:5px; overflow:hidden; margin-bottom:14px; }
+.chk-fill { background:linear-gradient(90deg,var(--gold),var(--gold2)); height:100%; border-radius:2px; }
+
+/* INSTALL BANNER */
+#install-banner {
+  display:none; position:fixed; bottom:0; left:0; right:0;
+  background:#1a1a1a; border-top:1px solid var(--gold);
+  padding:14px 18px; padding-bottom:max(14px, calc(env(safe-area-inset-bottom) + 10px));
+  z-index:100; align-items:center; gap:12px;
+}
+#install-banner.show { display:flex; }
+#install-banner p { flex:1; font-size:13px; color:var(--chalk); line-height:1.4; }
+#install-banner p span { color:var(--gold); font-weight:600; }
+#install-btn { background:var(--gold); color:#111; font-weight:700; font-size:13px; padding:10px 16px; border:none; border-radius:6px; cursor:pointer; white-space:nowrap; }
+#dismiss-btn { background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer; padding:4px; }
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER (Android Chrome) -->
+<div id="install-banner">
+  <p>Add <span>Road to 225</span> to your home screen for offline access</p>
+  <button id="install-btn">Install</button>
+  <button id="dismiss-btn">✕</button>
+</div>
+
+<div class="hero">
+  <div class="hero-tag">Lifetime Greenstreet · Houston, TX</div>
+  <h1>ROAD TO <span>225</span></h1>
+  <div class="hero-sub">From 205 1RM → 225 for reps · 12-week program · Mon–Fri</div>
+  <div class="hero-stats">
+    <div><div class="stat-val">205</div><div class="stat-lbl">Current 1RM</div></div>
+    <div><div class="stat-val">225+</div><div class="stat-lbl">Goal (Reps)</div></div>
+    <div><div class="stat-val">12</div><div class="stat-lbl">Weeks</div></div>
+    <div><div class="stat-val">~10%</div><div class="stat-lbl">Strength Jump</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('schedule',this)">Weekly Schedule</button>
+  <button class="tab" onclick="show('program',this)">12-Week Program</button>
+  <button class="tab" onclick="show('technique',this)">Technique &amp; Tips</button>
+  <button class="tab" onclick="show('nutrition',this)">Nutrition</button>
+</div>
+
+<div class="content">
+
+<!-- SCHEDULE -->
+<div id="schedule" class="panel active">
+  <div class="note">Two bench sessions per week — one heavy, one volume — plus dedicated tricep, back, and shoulder work targeting every limiting factor between you and 225.</div>
+  <div class="note" style="font-size:12px; margin-top:-8px;">Weights below are starting suggestions for a ~205 lb bench 1RM. Aim to finish each set with 1–2 reps left in the tank. Progress accessories ~5 lbs every 1–2 weeks.</div>
+
+  <div class="day-grid">
+    <div class="day-card">
+      <div class="day-name">Monday</div>
+      <div class="day-focus">💪 Heavy Bench Day</div>
+      <table class="ex-table">
+        <tr class="ex-row"><td class="ex-name">Barbell Bench Press</td><td class="ex-rx">See Program tab</td></tr>
+        <tr><td colspan="2" class="ex-cue">Week-specific weights on Program tab</td></tr>
+        <tr class="ex-row"><td class="ex-name">Incline DB Press</td><td class="ex-rx">3×10 @ 55–65 lb DBs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Squeeze at top, control descent</td></tr>
+        <tr class="ex-row"><td class="ex-name">Cable Fly / Pec Deck</td><td class="ex-rx">3×12 @ 40–50 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Full stretch, squeeze at top</td></tr>
+        <tr class="ex-row"><td class="ex-name">Tricep Pushdowns</td><td class="ex-rx">3×15 @ 50–60 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Rope or bar; elbows pinned</td></tr>
+      </table>
+    </div>
+    <div class="day-card">
+      <div class="day-name">Tuesday</div>
+      <div class="day-focus">🏋️ Back &amp; Biceps</div>
+      <table class="ex-table">
+        <tr class="ex-row"><td class="ex-name">Barbell Rows</td><td class="ex-rx">4×8 @ 135–155 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Overhand; row to belly button</td></tr>
+        <tr class="ex-row"><td class="ex-name">Pull-ups / Lat Pulldown</td><td class="ex-rx">3×8–10 BW or 120–140</td></tr>
+        <tr><td colspan="2" class="ex-cue">Full ROM; don't kip</td></tr>
+        <tr class="ex-row"><td class="ex-name">Seated Cable Row</td><td class="ex-rx">3×12 @ 100–120 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Chest tall; squeeze shoulder blades</td></tr>
+        <tr class="ex-row"><td class="ex-name">Face Pulls</td><td class="ex-rx">3×15 @ 40–55 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Pull to forehead, external rotate</td></tr>
+        <tr class="ex-row"><td class="ex-name">Bicep Curls</td><td class="ex-rx">3×12 @ 30–35 lb DBs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Slow negative; full ROM</td></tr>
+      </table>
+    </div>
+    <div class="day-card">
+      <div class="day-name">Wednesday</div>
+      <div class="day-focus">🦵 Legs &amp; Core</div>
+      <table class="ex-table">
+        <tr class="ex-row"><td class="ex-name">Barbell Squat</td><td class="ex-rx">4×6 @ 185–225 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Or Leg Press @ 3–4 plates/side</td></tr>
+        <tr class="ex-row"><td class="ex-name">Romanian Deadlift</td><td class="ex-rx">3×10 @ 155–185 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Hip hinge; feel the hamstring stretch</td></tr>
+        <tr class="ex-row"><td class="ex-name">Leg Curls</td><td class="ex-rx">3×12 @ 60–80 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Slow and controlled</td></tr>
+        <tr class="ex-row"><td class="ex-name">Planks</td><td class="ex-rx">3×45–60 sec</td></tr>
+        <tr><td colspan="2" class="ex-cue">Full brace; glutes tight</td></tr>
+        <tr class="ex-row"><td class="ex-name">Ab Wheel / Crunches</td><td class="ex-rx">3×15</td></tr>
+        <tr><td colspan="2" class="ex-cue">Core supports your bench arch</td></tr>
+      </table>
+    </div>
+    <div class="day-card">
+      <div class="day-name">Thursday</div>
+      <div class="day-focus">⚡ Volume Bench + Shoulders</div>
+      <table class="ex-table">
+        <tr class="ex-row"><td class="ex-name">Barbell Bench (Volume)</td><td class="ex-rx">See Program tab</td></tr>
+        <tr><td colspan="2" class="ex-cue">Moderate weight; pause at chest</td></tr>
+        <tr class="ex-row"><td class="ex-name">Overhead Press</td><td class="ex-rx">3×8 @ 95–115 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Or Arnold Press @ 35–45 lb DBs</td></tr>
+        <tr class="ex-row"><td class="ex-name">Lateral Raises</td><td class="ex-rx">3×15 @ 15–20 lb DBs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Raise to shoulder height</td></tr>
+        <tr class="ex-row"><td class="ex-name">Skull Crushers</td><td class="ex-rx">3×10 @ 65–75 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Lower to forehead; explode up</td></tr>
+        <tr class="ex-row"><td class="ex-name">Weighted Dips</td><td class="ex-rx">3×8 @ BW+25–45 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Slight forward lean for chest</td></tr>
+      </table>
+    </div>
+    <div class="day-card">
+      <div class="day-name">Friday</div>
+      <div class="day-focus">🔥 Arms &amp; Triceps</div>
+      <table class="ex-table">
+        <tr class="ex-row"><td class="ex-name">Close-Grip Bench</td><td class="ex-rx">4×8 @ 135–155 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Shoulder-width grip; elbows in</td></tr>
+        <tr class="ex-row"><td class="ex-name">Overhead Tricep Ext.</td><td class="ex-rx">3×12 @ 60–70 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Cable or EZ bar; full extension</td></tr>
+        <tr class="ex-row"><td class="ex-name">Hammer Curls</td><td class="ex-rx">3×12 @ 30–35 lb DBs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Neutral grip; builds brachialis</td></tr>
+        <tr class="ex-row"><td class="ex-name">Rope Pushdowns</td><td class="ex-rx">3×15 @ 45–55 lbs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Spread rope at bottom; hard squeeze</td></tr>
+        <tr class="ex-row"><td class="ex-name">Rear Delt Flys</td><td class="ex-rx">3×15 @ 15–20 lb DBs</td></tr>
+        <tr><td colspan="2" class="ex-cue">Bent over or reverse pec deck</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="shead">WHY THIS STRUCTURE</div>
+  <div class="tip"><strong>Two bench sessions/week.</strong> One heavy, one volume. This frequency is the single biggest driver of bench press strength gains.</div>
+  <div class="tip"><strong>Tuesday back work</strong> is critical. Weak lats and rhomboids = unstable bench. A strong upper back is the shelf you press from.</div>
+  <div class="tip"><strong>Wednesday legs</strong> gives your chest and shoulders full recovery between Monday and Thursday bench days.</div>
+  <div class="tip"><strong>Friday close-grip bench</strong> directly targets the triceps — the muscle that locks out 225. Almost always the limiting factor above 200 lbs.</div>
+</div>
+
+<!-- PROGRAM -->
+<div id="program" class="panel">
+  <div class="note">All weights based on your <strong style="color:var(--gold2)">205 lb 1RM</strong>. Rest 3–5 min between heavy sets, 90–120 sec between volume sets. Progress saves automatically.</div>
+
+  <div class="prog-box">
+    <div class="prog-top">
+      <span class="prog-title">OVERALL PROGRESS</span>
+      <span class="prog-count" id="prog-count">0 / 12 weeks</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div class="shead">PHASE 1 — HYPERTROPHY BASE (Weeks 1–4)</div>
+  <div class="week-grid">
+    <div class="week-card" id="wc1">
+      <div class="check-row" onclick="toggle(1)"><div class="checkbox" id="cb1"></div><span class="check-lbl" id="cl1">Mark complete</span></div>
+      <div class="wk-num">WEEK 1</div><span class="badge b-build">Build</span>
+      <div class="wk-title">Establish baseline</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">4×6 @ 155 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">3×10 @ 135 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc2">
+      <div class="check-row" onclick="toggle(2)"><div class="checkbox" id="cb2"></div><span class="check-lbl" id="cl2">Mark complete</span></div>
+      <div class="wk-num">WEEK 2</div><span class="badge b-build">Build</span>
+      <div class="wk-title">Add volume</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">4×6 @ 165 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">4×10 @ 135 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc3">
+      <div class="check-row" onclick="toggle(3)"><div class="checkbox" id="cb3"></div><span class="check-lbl" id="cl3">Mark complete</span></div>
+      <div class="wk-num">WEEK 3</div><span class="badge b-build">Build</span>
+      <div class="wk-title">Push intensity</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">4×5 @ 175 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">4×10 @ 145 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc4">
+      <div class="check-row" onclick="toggle(4)"><div class="checkbox" id="cb4"></div><span class="check-lbl" id="cl4">Mark complete</span></div>
+      <div class="wk-num">WEEK 4</div><span class="badge b-rest">Deload</span>
+      <div class="wk-title">Recovery week</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">3×5 @ 155 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">3×8 @ 125 lbs</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shead">PHASE 2 — STRENGTH DEVELOPMENT (Weeks 5–8)</div>
+  <div class="week-grid">
+    <div class="week-card" id="wc5">
+      <div class="check-row" onclick="toggle(5)"><div class="checkbox" id="cb5"></div><span class="check-lbl" id="cl5">Mark complete</span></div>
+      <div class="wk-num">WEEK 5</div><span class="badge b-build">Strength</span>
+      <div class="wk-title">Heavier loads</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">5×5 @ 175 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">4×8 @ 155 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc6">
+      <div class="check-row" onclick="toggle(6)"><div class="checkbox" id="cb6"></div><span class="check-lbl" id="cl6">Mark complete</span></div>
+      <div class="wk-num">WEEK 6</div><span class="badge b-build">Strength</span>
+      <div class="wk-title">Increase load</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">5×4 @ 185 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">4×8 @ 160 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc7">
+      <div class="check-row" onclick="toggle(7)"><div class="checkbox" id="cb7"></div><span class="check-lbl" id="cl7">Mark complete</span></div>
+      <div class="wk-num">WEEK 7</div><span class="badge b-build">Strength</span>
+      <div class="wk-title">Near-max exposure</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">5×3 @ 195 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">4×6 @ 165 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc8">
+      <div class="check-row" onclick="toggle(8)"><div class="checkbox" id="cb8"></div><span class="check-lbl" id="cl8">Mark complete</span></div>
+      <div class="wk-num">WEEK 8</div><span class="badge b-rest">Deload</span>
+      <div class="wk-title">Recovery + 1RM test</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday</span><span class="set-w">3×3 @ 165 lbs</span></div>
+        <div class="set-row"><span>Thursday — TEST</span><span class="set-w">New 1RM attempt</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shead">PHASE 3 — PEAKING FOR 225 (Weeks 9–12)</div>
+  <div class="week-grid">
+    <div class="week-card" id="wc9">
+      <div class="check-row" onclick="toggle(9)"><div class="checkbox" id="cb9"></div><span class="check-lbl" id="cl9">Mark complete</span></div>
+      <div class="wk-num">WEEK 9</div><span class="badge b-peak">Peak</span>
+      <div class="wk-title">Recalibrate to new 1RM</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">4×4 @ 185 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">3×8 @ 175 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc10">
+      <div class="check-row" onclick="toggle(10)"><div class="checkbox" id="cb10"></div><span class="check-lbl" id="cl10">Mark complete</span></div>
+      <div class="wk-num">WEEK 10</div><span class="badge b-peak">Peak</span>
+      <div class="wk-title">Close to target</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">4×3 @ 205 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">3×6 @ 185 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc11">
+      <div class="check-row" onclick="toggle(11)"><div class="checkbox" id="cb11"></div><span class="check-lbl" id="cl11">Mark complete</span></div>
+      <div class="wk-num">WEEK 11</div><span class="badge b-peak">Peak</span>
+      <div class="wk-title">Overload exposure</div>
+      <div class="set-list">
+        <div class="set-row"><span>Monday Heavy</span><span class="set-w">3×3 @ 215 lbs</span></div>
+        <div class="set-row"><span>Thursday Volume</span><span class="set-w">3×5 @ 195 lbs</span></div>
+      </div>
+    </div>
+    <div class="week-card" id="wc12">
+      <div class="check-row" onclick="toggle(12)"><div class="checkbox" id="cb12"></div><span class="check-lbl" id="cl12">Mark complete</span></div>
+      <div class="wk-num">WEEK 12</div><span class="badge b-peak">🏆 Test Day</span>
+      <div class="wk-title">Hit your goal</div>
+      <div class="set-list">
+        <div class="set-row"><span>Mon — Light</span><span class="set-w">2×5 @ 165 lbs</span></div>
+        <div class="set-row"><span>Thu — 225 ATTEMPT</span><span class="set-w">225 × max reps</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><strong style="color:var(--gold2)">Weeks 13–16 (Optional):</strong> Hit 225×1 but want reps? Repeat Phase 3 targeting 225×3–5 by week 16.</div>
+</div>
+
+<!-- TECHNIQUE -->
+<div id="technique" class="panel">
+  <div class="shead">TECHNIQUE KEYS</div>
+  <div class="tip"><strong>Leg Drive.</strong> Plant your feet flat and drive through the floor on every rep. This alone can add 10–15 lbs to your max.</div>
+  <div class="tip"><strong>Retract your shoulder blades.</strong> Before unracking, pinch them together and down. Creates a stable shelf and protects your rotator cuff.</div>
+  <div class="tip"><strong>Bar path.</strong> Lower to your lower chest / nipple line, not your throat. Press back slightly toward your face on the way up.</div>
+  <div class="tip"><strong>Grip width.</strong> Forearms should be nearly vertical when the bar touches your chest. Slightly wider than shoulder-width for most.</div>
+  <div class="tip"><strong>Pause reps on volume days.</strong> 1-second pause at the chest eliminates bounce and builds real strength from the bottom.</div>
+  <div class="tip"><strong>The arch.</strong> A modest arch is safe. It shortens range of motion and reduces shoulder impingement risk.</div>
+  <div class="tip"><strong>Breathe and brace.</strong> Big breath before unracking, brace your core, exhale at lockout.</div>
+  <div class="shead" style="margin-top:22px;">ACCESSORY PRIORITIES</div>
+  <div class="tip"><strong>Triceps first.</strong> Close-grip bench, skull crushers, dips, rope pushdowns. The triceps are the primary lockout muscle — this is where most people stall above 200 lbs.</div>
+  <div class="tip"><strong>Upper back (rows + face pulls).</strong> Every pound of pulling strength = more stability on the press. Don't skip Tuesday rows.</div>
+  <div class="tip"><strong>Weighted dips.</strong> Dips with 45–90 lbs hanging off you are a cheat code for chest and tricep power.</div>
+  <div class="tip"><strong>Sleep.</strong> 7–8 hours per night is the best performance enhancer at zero cost.</div>
+</div>
+
+<!-- NUTRITION -->
+<div id="nutrition" class="panel">
+  <div class="note">You're ~10% below your goal. A 200–400 calorie daily surplus is ideal. Don't try to cut weight and hit a new bench PR at the same time.</div>
+  <div class="nutr-grid">
+    <div class="nutr-card"><div class="nutr-icon">🥩</div><div class="nutr-title">Protein</div><div class="nutr-desc">0.8–1g per lb of bodyweight. At 180 lbs = 160–180g/day. Chicken, beef, eggs, yogurt, whey.</div></div>
+    <div class="nutr-card"><div class="nutr-icon">🍚</div><div class="nutr-title">Carbs = Fuel</div><div class="nutr-desc">Eat carbs around training. Rice, oats, potatoes, fruit. They power your heavy sets.</div></div>
+    <div class="nutr-card"><div class="nutr-icon">💧</div><div class="nutr-title">Hydration</div><div class="nutr-desc">Drink half your bodyweight in oz daily. Add electrolytes on heavy days.</div></div>
+    <div class="nutr-card"><div class="nutr-icon">⏰</div><div class="nutr-title">Pre-Workout</div><div class="nutr-desc">Eat 1–2 hours before. Protein + carbs. Don't train heavy sessions fasted.</div></div>
+    <div class="nutr-card"><div class="nutr-icon">💊</div><div class="nutr-title">Supplements</div><div class="nutr-desc">Creatine monohydrate 5g/day — the most proven strength supplement. That's it.</div></div>
+    <div class="nutr-card"><div class="nutr-icon">😴</div><div class="nutr-title">Recovery</div><div class="nutr-desc">Sleep 7–9 hours. Missing sleep stalls progress faster than missing a workout.</div></div>
+  </div>
+  <div class="shead">PROGRESS CHECKPOINTS</div>
+  <div class="chk-lbl-row"><span>Week 4 — Target: 1RM ~210 lbs</span><span style="color:var(--gold)">Phase 1 End</span></div>
+  <div class="chk-bar"><div class="chk-fill" style="width:25%"></div></div>
+  <div class="chk-lbl-row"><span>Week 8 — Target: 1RM ~215–218 lbs</span><span style="color:var(--gold)">Phase 2 End</span></div>
+  <div class="chk-bar"><div class="chk-fill" style="width:50%"></div></div>
+  <div class="chk-lbl-row"><span>Week 12 — Target: 225 for reps</span><span style="color:var(--gold)">🏆 Goal</span></div>
+  <div class="chk-bar"><div class="chk-fill" style="width:100%"></div></div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ── localStorage persistence ──────────────────────────────
+var KEY = 'bench225_weeks';
+var done = {};
+try {
+  var saved = localStorage.getItem(KEY);
+  if (saved) done = JSON.parse(saved);
+} catch(e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e) {}
+}
+
+function render() {
+  var count = 0;
+  for (var i = 1; i <= 12; i++) {
+    var card = document.getElementById('wc'+i);
+    var cb   = document.getElementById('cb'+i);
+    var lbl  = document.getElementById('cl'+i);
+    if (done[i]) {
+      count++;
+      card.classList.add('done');
+      cb.classList.add('on');
+      cb.textContent = '✓';
+      lbl.textContent = 'Completed ✓';
+    } else {
+      card.classList.remove('done');
+      cb.classList.remove('on');
+      cb.textContent = '';
+      lbl.textContent = 'Mark complete';
+    }
+  }
+  document.getElementById('prog-count').textContent = count + ' / 12 weeks';
+  document.getElementById('prog-fill').style.width = (count / 12 * 100) + '%';
+}
+
+function toggle(n) {
+  done[n] = !done[n];
+  save();
+  render();
+}
+
+// ── Tab switching ─────────────────────────────────────────
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── PWA: Service Worker ───────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
+
+// ── PWA: Install prompt (Android Chrome) ──────────────────
+var deferredPrompt;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click', function() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+  }
+  document.getElementById('install-banner').classList.remove('show');
+});
+document.getElementById('dismiss-btn').addEventListener('click', function() {
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// ── Init ──────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
